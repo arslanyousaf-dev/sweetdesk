@@ -19,7 +19,7 @@ The standalone `index.html` contains responsive HTML, CSS, a structured catalog 
 
 ## Try the demo
 
-Open `index.html` in a modern browser, then try:
+[**Open the live interactive demo**](https://arslanyousaf-dev.github.io/sweetdesk/) or open `index.html` in a modern browser, then try:
 
 1. Best cakes under 2500
 2. Compare Three Milk cake and Lotus cake

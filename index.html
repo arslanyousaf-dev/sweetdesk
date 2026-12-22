@@ -104,7 +104,7 @@ const date='F-10 Islamabad menu, checked 21 Dec 2026';
 const catMatch=q=>/sundae|سنڈے/.test(q)?'Sundaes':/cookie|کوکی/.test(q)?'Cookies':/coffee|latte|frappe|matcha|espresso|کافی/.test(q)?'Coffee Menu':/tart|muffin|pie|exclusive dessert/.test(q)?'Exclusive Desserts':/\bcakes?\b|کیک/.test(q)?'Cakes':null;
 const exact=(q,p)=>(' '+q+' ').includes(' '+ns(p.title)+' ');
 const matchCity=q=>cities.find(c=>(' '+q+' ').includes(' '+ns(c)+' '));
-const queryContext=(message,history)=>{const q=qnorm(message);return /^(and |aur |what about|how much|kitna|kitne|price|is it|does it|which one|us ki|iski|iske|its|compare)/.test(q)?q+' '+qnorm(history.filter(x=>x.role==='user').slice(-1)[0]?.content||''):q};
+const queryContext=(message,history)=>{const q=qnorm(message);return /^(and |aur |what about|how much|kitna|kitne|price|is it|does it|which one|us ki|iski|iske|its)/.test(q)?q+' '+qnorm(history.filter(x=>x.role==='user').slice(-1)[0]?.content||''):q};
 function retrieve(message,history=[]){
  const q=queryContext(message,history), cat=catMatch(q);
  const words=q.split(' ').filter(w=>w.length>2&&!['tell','about','what','which','with','from','have','please','price','want','recommend','need','show','cake','cakes','menu','the','for','can','how','much','under','less','than','mujhe','chahiye','batao'].includes(w));
@@ -129,7 +129,7 @@ function localReply(message,history=[]){
  const budget=ct.match(/(?:under|below|less than|within|upto|up to|budget|maximum|max|rs|pkr)\s*(\d{2,5})/);const amount=budget?Number(budget[1]):null;
  if(amount!==null){let items=(cat?products.filter(p=>p.category===cat):products).filter(p=>p.price<=amount).sort((a,b)=>b.price-a.price).slice(0,8);return make(items.length?(ur?'Aap ke budget mein yeh options hain:\n':'Options within '+money(amount)+':\n')+list(items)+note:'No verified '+(cat||'menu')+' item within '+money(amount)+' in this snapshot.',items,['official']);}
  const hits=retrieve(message,history),matches=hits.filter(p=>exact(ct,p));
- if(/compare|difference| vs |versus/.test(q)&&matches.length>=2)return make('Comparison:\n'+list(matches.slice(0,5))+note,matches.slice(0,5));
+ if(/compare|difference| vs |versus/.test(q)&&matches.length>=2){const scoped=cat?matches.filter(p=>p.category===cat):matches;const ps=(scoped.length>=2?scoped:matches).slice(0,5);return make('Comparison:\n'+list(ps)+note,ps);}
  if(matches.length){const best=matches.filter(p=>ns(p.title).length===Math.max(...matches.map(x=>ns(x.title).length)));const selected=(cat?best.filter(p=>p.category===cat):best);const ps=selected.length?selected:best;return make((ur?'Yeh official menu detail hai:\n':'Here is the official menu information:\n')+list(ps)+note,ps);}
  if(/cheapest|lowest|affordable|sasta/.test(q)){const ps=products.filter(p=>!cat||p.category===cat).sort((a,b)=>a.price-b.price).slice(0,5);return make('Lowest-priced options:\n'+list(ps)+note,ps);}
  if(/birthday|celebrat|recommend|suggest|سالگرہ|کیک/.test(q)&&(!hits.length||cat==='Cakes')){const ps=hits.filter(p=>p.category==='Cakes'&&p.score>18).slice(0,3);const chosen=ps.length?ps:products.filter(p=>['Three Milk','Chocolate Dreamcake','Milky Malt'].includes(p.title)&&p.category==='Cakes');return make((ur?'Yeh cake options dekh sakte hain:\n':'Here are cake ideas:\n')+list(chosen)+note,chosen);}
